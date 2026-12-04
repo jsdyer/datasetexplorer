@@ -5,55 +5,69 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#17201c">
 <title>Canadian Open Dataset Search · CoolCode</title>
-<meta name="description" content="Search Canada’s Open Government Portal by dataset title, file name, publisher or format. Find download links and preview supported CSV and JSON resources.">
+<meta name="description" content="Search Canada’s Open Government catalogue in English or French. Find dataset licences, download links and previews of small CSV or JSON files.">
 <link rel="canonical" href="https://coolcode.ca/datasetexplorer/">
 <meta property="og:type" content="website"><meta property="og:url" content="https://coolcode.ca/datasetexplorer/">
 <meta property="og:title" content="Canadian Open Dataset Search · CoolCode">
-<meta property="og:description" content="Search Canada’s Open Government Portal by dataset title, file name, publisher or format. Find download links and preview supported CSV and JSON resources.">
+<meta property="og:description" content="Search Canada’s Open Government catalogue in English or French. Find dataset licences, download links and previews of small CSV or JSON files.">
 <meta name="twitter:card" content="summary">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","@id":"https://coolcode.ca/datasetexplorer/#application","url":"https://coolcode.ca/datasetexplorer/","name":"Canadian Open Dataset Search","alternateName":"Government Dataset Explorer","description":"Search Canada’s Open Government Portal by dataset title, file name, publisher or format. Find download links and preview supported CSV and JSON resources.","applicationCategory":"ReferenceApplication","operatingSystem":"Any with a modern browser","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"CAD"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","@id":"https://coolcode.ca/datasetexplorer/#application","url":"https://coolcode.ca/datasetexplorer/","name":"Canadian Open Dataset Search","alternateName":"Government Dataset Explorer","description":"Search Canada’s Open Government catalogue in English or French. Find dataset licences, download links and previews of small CSV or JSON files.","applicationCategory":"ReferenceApplication","operatingSystem":"Any with a modern browser","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"CAD"}}</script>
 <link rel="stylesheet" href="./style.css">
 <script src="./app.js" type="module"></script>
-<script src="./live.mjs" type="module"></script>
+
 <script defer src="/assets/tool-metrics.js" referrerpolicy="no-referrer"></script>
 </head>
 <body data-tool-id="datasetexplorer">
 <a class="skip" href="#search">Skip to search</a>
 <header class="topbar"><div class="wrap">
 <a class="brand" href="https://coolcode.ca/"><strong aria-hidden="true">&gt;_</strong>CoolCode.ca</a>
-<nav aria-label="Project navigation"><a href="#search">Search</a><a href="#source">Data and sources</a><a href="https://github.com/jsdyer/datasetexplorer">GitHub ↗</a></nav>
+<nav aria-label="Project navigation"><a href="#search">Search</a><a href="#source">Sources</a><a href="https://github.com/jsdyer/datasetexplorer">GitHub ↗</a></nav>
 </div></header>
 <main>
 <section class="hero"><div class="wrap">
-  <div><p class="eyebrow">Government Dataset Explorer</p><h1>Canadian Open Dataset Search<span>.</span></h1><p>Search the federal catalogue in English or French. Try the groundwater example below, then open a result to find its published files.</p></div>
+  <div><p class="eyebrow">Government Dataset Explorer</p><h1>Canadian Open Dataset Search<span>.</span></h1><p>Search Canada’s Open Government Portal in English or French. Match titles, keywords and file names. Open a result for its publisher, licence and files.</p></div>
   <div class="hero-stat"><strong id="total">—</strong><span>catalogue entries</span></div>
 </div></section>
 <div class="wrap workspace">
   <section class="panel" id="search" aria-label="Search records">
    <form id="search-form" role="search">
-    <label for="query">Search datasets and resource names</label>
-    <div class="query-row"><input type="search" id="query" placeholder="Try tide, groundwater, or sqlite" autocomplete="off" maxlength="240"><button type="button" id="clear" class="btn secondary">Clear</button></div>
-    <div class="chips" id="suggestions" aria-label="Example searches"><span>Try</span><button type="button" data-q="tide">tide</button><button type="button" data-q="groundwater">groundwater</button><button type="button" data-q="sqlite">sqlite</button><button type="button" data-q="railway">railway</button></div>
+    <label for="query">Find a dataset</label>
+    <div class="query-row"><input type="search" id="query" placeholder="Topic, publisher or file name" aria-describedby="how" autocomplete="off" maxlength="240"><button class="btn" type="submit" id="submit">Search</button><button type="button" id="clear" class="btn secondary">Clear</button></div>
+    <div class="chips" id="suggestions" aria-label="Example searches"><span>Explore</span><button type="button" data-q="groundwater">Groundwater</button><button type="button" data-q="railway">Railways</button><button type="button" data-q="tide">Tides</button><button type="button" data-q="inondation">Inondation (flood)</button></div>
+    <p id="how">Results update as you type using the daily copy in your browser. <span id="built"></span></p>
+    <div class="source-choice">
+      <button type="button" class="btn secondary" id="check-live" disabled aria-describedby="live-help">Check live portal</button>
+      <span id="live-help">For newer listings, send these words to Canada’s portal without local filters.</span>
+
+    </div>
+    <details id="refine"><summary>Filter and sort daily results <span id="applied"></span></summary>
     <div class="filters">
       <label>Organization<select id="org"><option value="">All organizations</option></select></label>
       <label>Year modified<select id="year"><option value="">All years</option></select></label>
       <label>Resource format<select id="facet"><option value="">All formats</option></select></label>
       <label>Sort by<select id="sort"><option value="relevance">Best match</option><option value="latest">Newest first</option><option value="oldest">Oldest first</option><option value="title">Title A–Z</option></select></label>
     </div>
+    </details>
    </form>
   </section>
-  <section class="panel" id="live"><h2>Search the live federal CKAN catalogue</h2><p>Check newly published records against the current API. The main search above uses the downloaded snapshot. Preview buttons send a request to the selected resource publisher.</p><form id="live-form"><label for="live-query">Current catalogue search</label><div class="query-row"><input id="live-query" type="search" maxlength="240" placeholder="e.g. groundwater" required><button class="btn" type="submit">Search live catalogue</button></div></form><p id="live-status" role="status"></p><div id="live-results"></div><div class="pagination"><button class="btn secondary" id="live-prev" disabled>Previous live results</button><button class="btn secondary" id="live-next" disabled>Next live results</button></div></section>
-  <section class="panel" id="preview"><h2>Preview a CSV or JSON file</h2><p>Select a downloaded file under 2 MB. Its contents stay on your device. The preview shows at most 50 rows and 30 columns.</p><label for="preview-file">Local CSV or JSON file</label><input id="preview-file" type="file" accept=".csv,.json,text/csv,application/json"><div id="local-preview" role="status"></div></section>
+  <section id="live" hidden aria-labelledby="live-title">
+    <h2 id="live-title" tabindex="-1">Live portal results</h2>
+    <button type="button" class="btn secondary" id="back">Back to daily results</button><p id="live-status" role="status"></p>
+    <a id="portal-link" target="_blank" rel="noopener noreferrer">Open this search on Canada’s portal ↗</a>
+    <div id="live-results"></div>
+    <div class="pagination" id="live-pages" hidden><button class="btn secondary" id="live-prev">Previous</button><button class="btn secondary" id="live-next">Next</button></div>
+  </section>
   <div class="layout">
-    <section aria-labelledby="result-heading">
-      <div class="results-head"><div><h2 id="result-heading" tabindex="-1">Catalogue entries</h2><p id="count" class="stamp" role="status">Loading snapshot…</p></div><button id="surprise" class="btn secondary" disabled>Surprise me</button></div>
+    <section id="daily" aria-labelledby="result-heading">
+      <div class="results-head"><div><h2 id="result-heading" tabindex="-1">Daily catalogue</h2><p id="count" class="stamp" role="status">Loading snapshot…</p></div><button id="surprise" class="btn secondary" disabled>Surprise me</button></div>
       <div id="results"></div>
       <div class="pagination" id="pages" hidden><button class="btn secondary" id="prev">Previous</button><span id="page" class="stamp"></span><button class="btn secondary" id="next">Next</button></div>
     </section>
     <aside>
-      <section class="panel"><p class="eyebrow">File types</p><h2>Common formats</h2><div id="summary"></div><p>Choose a format to narrow the catalogue. Counts are per entry, so a dataset can count toward multiple formats.</p></section>
+      <section class="panel" id="formats"><p class="eyebrow">File types</p><h2>Common formats</h2><div id="summary"></div><p>Choose a format to narrow the catalogue. Counts are per entry, so a dataset can count toward multiple formats.</p></section>
+      <details class="panel" id="preview"><summary>Preview a file on your device</summary><p>Choose a CSV or JSON file up to 2 MB. It stays on your device. The preview shows up to 50 rows and 30 columns.</p><label for="preview-file">Local CSV or JSON file</label><input id="preview-file" type="file" accept=".csv,.json,text/csv,application/json"><div id="local-preview" role="status"></div></details>
       <section class="panel" id="source"><p class="eyebrow">Provenance</p><h2>About this snapshot</h2>
-        <p id="snapshot" class="stamp">Publisher and build dates load with the data.</p><p>Search covers bilingual titles, keywords, publisher, file names and resource labels. Resource links and individual licences are listed as published.</p>
+        <p id="snapshot" class="stamp">Publisher and build dates load with the data.</p><p>Search covers bilingual titles, keywords, publisher, file names and resource labels. Resource links and individual licences are listed as published. Previewing a linked CSV or JSON contacts the publisher. Files up to 2 MB can be previewed if the publisher allows browser access.</p>
         <a href="https://open.canada.ca/data/en/dataset/c4c5c7f1-bfa6-4ff6-b4a0-c164cb2060f7">Government source ↗</a><a href="https://open.canada.ca/static/od-do-canada.jsonl.gz">Download catalogue (JSONL gzip) ↗</a><a href="https://open.canada.ca/data/dataset/c4c5c7f1-bfa6-4ff6-b4a0-c164cb2060f7/resource/b7f0c11e-e81f-46e7-958d-0bbf878a3df6/download/sqlite.db">Download catalogue (SQLite) ↗</a><a href="https://coolcode.ca/opendatagraveyard/">Browse removed catalogue entries ↗</a>
       </section>
     </aside>

@@ -1,3 +1,4 @@
+import {daily} from './live.mjs';
 import {resourcePreview} from './preview.mjs';
 const $ = id => document.getElementById(id);
 const month = new Intl.DateTimeFormat("en-CA", { month:"long",timeZone:"UTC" });
@@ -64,17 +65,25 @@ function replaceHash() {
     parameters.set("record", active[0]);
     if (manifest?.mode === "graveyard" && active[6]) parameters.set("date",active[6]);
   }
+  const applied=["org","year","facet","sort"].filter(key=>parameters.has(key)).map(key=>$(key).selectedOptions[0].text);
+  $("applied").textContent=applied.length?" · "+applied.join(" · "):"";
   const hash = parameters.toString();
   history.replaceState(null,"",hash ? `#${hash}` : location.pathname + location.search);
 }
 
-function clear() {
+function resetFilters() {
   for (const field of ["query","org","year","facet"]) $(field).value = "";
   $("sort").value = "relevance";
+  initial = new URLSearchParams();
+}
+
+function clear() {
+  resetFilters();
   schedule();
 }
 
 function schedule(next = 1, random = false) {
+  daily();
   clearTimeout(timer);
   if (failed || !ready) return;
   page = next;
@@ -90,6 +99,7 @@ function addOptions(select, values, display = value => value) {
 function configure(data) {
   ({manifest} = data);
   const grave = manifest.mode === "graveyard";
+  $("built").textContent = "Built "+date(manifest.built)+".";
   $("total").textContent = number.format(manifest.count);
   $("snapshot").textContent = [
     manifest.publisherDate ? `Export modified ${date(manifest.publisherDate)}.` : "Publisher export date unavailable.",
@@ -107,12 +117,13 @@ function configure(data) {
     tile.append(node("span",key),node("strong",number.format(count)));
     $("summary").append(tile);
   }
-  if (initial.has("q") && $("query").value === "") $("query").value = initial.get("q").slice(0,240);
+
   for (const field of ["org","year","facet","sort"]) {
     const value = initial.get(field);
     if (value && Array.from($(field).options).some(item=>item.value === value)) $(field).value = value;
   }
   ready = true;
+  if (!initial.has("record")) replaceHash();
   port.postMessage({type:"search",id:++requestId,page:1,filters:filters(),record:initial.get("record"),date:initial.get("date")});
   initial = new URLSearchParams();
 }
@@ -141,7 +152,7 @@ function show(data) {
   if (data.id !== requestId) return;
   page = data.page;
   const count = `${number.format(data.total)} ${data.total === 1 ? "entry" : "entries"}`;
-  $("count").textContent = data.total ? count : "No matching entries";
+  $("count").textContent = (data.total ? count : "No matching entries") + (filters().q ? " for “"+filters().q+"”" : "");
   $("results").replaceChildren(...data.rows.map(card));
   if (!data.total) {
     const empty = node("div",undefined,"panel");
@@ -153,7 +164,7 @@ function show(data) {
   $("page").textContent = `Page ${number.format(page)} of ${number.format(data.max)}`;
   $("prev").disabled = page === 1;
   $("next").disabled = page >= data.max;
-  if (data.selected) openDetail(data.selected);
+  if (data.selected && $("live").hidden) openDetail(data.selected);
 }
 
 function formatDetail(row) {
@@ -252,25 +263,27 @@ function error() {
   $("count").textContent = "Catalogue snapshot could not be loaded.";
   const notice = node("div",undefined,"panel");
   notice.append(node("h3","Search data unavailable"),
-    node("p","Reload to try again, or open the government source in the provenance panel.","note"),
+    node("p","Reload to try again, or enter a topic above and choose Check live portal.","note"),
     btn("Reload snapshot",()=>location.reload(),"btn"));
   $("results").replaceChildren(notice);
 }
 
-$("query").addEventListener("input",()=>schedule());
-$("search-form").addEventListener("submit",event=>{event.preventDefault();schedule();});
+$("query").addEventListener("input",()=>{initial.delete("record");schedule();});
+$("search-form").addEventListener("submit",event=>{event.preventDefault();schedule();$("result-heading").focus();});
 for (const id of ["org","year","facet","sort"]) $(id).addEventListener("change",()=>schedule());
 $("clear").addEventListener("click",()=>{clear();$("query").focus();});
 $("prev").addEventListener("click",()=>{schedule(page - 1);$("result-heading").focus();});
 $("next").addEventListener("click",()=>{schedule(page + 1);$("result-heading").focus();});
 $("surprise").addEventListener("click",()=>schedule(page,true));
 for (const button of document.querySelectorAll("[data-q]")) button.addEventListener("click",()=>{
+  resetFilters();
   $("query").value = button.dataset.q;
   schedule();
-  $("query").focus();
+  $("result-heading").focus();
 });
 modal.addEventListener("close",()=>{sequence++;active=null;replaceHash();});
 if (initial.has("q")) $("query").value = initial.get("q").slice(0,240);
+daily();
 try {
   port = new Worker(new URL("./search-worker.mjs",import.meta.url),{type:"module"});
   port.addEventListener("error",error);

@@ -1,13 +1,16 @@
 {
   "id": "datasetexplorer",
   "title": "The Government Dataset Explorer",
-  "description": "Find federal datasets and their downloadable files.",
+  "description": "Search Canada’s Open Government catalogue in English or French. Find dataset licences, download links and previews of small CSV or JSON files.",
   "category": "explorers",
   "tags": [
     "catalogue",
     "csv",
     "api",
-    "government"
+    "government",
+    "open data",
+    "Canada",
+    "datasets"
   ],
   "icon": "database",
   "url": "/datasetexplorer/",
@@ -17,6 +20,21 @@
   "data_info": {
     "mode": "snapshot",
     "detail": "Canada’s Open Government Portal lists each dataset’s publisher and available file formats.",
-    "cadence": "Daily"
+    "cadence": "Daily",
+    "probes": [
+      {
+        "label": "Catalogue built",
+        "url": "https://coolcode.ca/datasetexplorer/data/manifest.json",
+        "path": [
+          "built"
+        ],
+        "count_at": {
+          "path": [
+            "count"
+          ],
+          "unit": "catalogue entries"
+        }
+      }
+    ]
   }
 }

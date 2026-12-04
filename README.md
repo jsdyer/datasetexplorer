@@ -19,13 +19,18 @@ GitHub Actions refreshes the app daily and on **Run workflow**, and deploys to P
 
 
 <!-- coolcode:guide -->
-Search the downloaded federal catalogue, or use Live catalogue search for a current CKAN query. Preview CSV and JSON resources up to 2 MB when the publisher allows browser access. You can also open a local CSV or JSON extract without uploading it; previews show up to 50 rows and 30 columns.
+Choose Groundwater or Railways to see matching catalogue entries. Open a title for the publisher, licence and file links. The search box checks the daily copy in your browser as you type. To check newer listings, choose Check live portal. This sends the same words to Canada’s portal without the local filters.
 <!-- /coolcode:guide -->
 
+## Using the explorer
 
-## Added browser workflow
+Start with [groundwater](https://coolcode.ca/datasetexplorer/#q=groundwater), [railways](https://coolcode.ca/datasetexplorer/#q=railway) or [French-language flood searches](https://coolcode.ca/datasetexplorer/#q=inondation). Examples reset the filters. The address bar preserves the daily search, filters and open record. Search covers catalogue metadata. It does not inspect the contents of every linked file.
 
-Search the downloaded federal catalogue, or use Live catalogue search for a current CKAN query. Preview CSV and JSON resources up to 2 MB when the publisher allows browser access. You can also open a local CSV or JSON extract without uploading it; previews show up to 50 rows and 30 columns.
+The optional live lookup reuses the same box and sends the words only when explicitly requested or when paging live results. It uses the portal’s own matching and ordering. Editing the words returns to the daily copy. If the live service is unavailable, follow the direct portal link or return to the saved daily results.
+
+Previewing a linked resource contacts its publisher. Supported CSV and JSON files up to 2 MB can show up to 50 rows and 30 columns if the publisher allows browser access. The separate local file preview keeps the selected file on the device.
+
+Run `node --test tests/*.test.mjs`. After building, run `python3 tests/browser_smoke.py` with Playwright and Chromium installed. The browser check uses the built catalogue and intercepts live requests to exercise success and failure reliably.
 
 <!-- schedule-reliability -->
 ## Schedule reliability
