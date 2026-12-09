@@ -20,6 +20,8 @@ GitHub Actions refreshes the app daily and on **Run workflow**, and deploys to P
 
 <!-- coolcode:guide -->
 Choose Groundwater or Railways to see matching catalogue entries. Open a title for the publisher, licence and file links. The search box checks the daily copy in your browser as you type. To check newer listings, choose Check live portal. This sends the same words to Canada’s portal without the local filters.
+
+Look for U.S. datasets on Data.gov from the optional panel beside the main search. Compare the same topic across the border. Open a U.S. record for files, dates and reuse terms from the publisher. Canadian filters and counts stay separate.
 <!-- /coolcode:guide -->
 
 ## Using the explorer
@@ -39,3 +41,7 @@ Public GitHub repositories can have scheduled workflows disabled after 60 days o
 
 This is an interim mitigation, not a scheduling guarantee: GitHub does not document active-workflow renewal as a permanent exemption, and scheduled runs can be delayed or dropped. A scheduler on our own Linux server is the planned independent trigger. The guard does not collect data, create dummy commits, or change source/check timestamps; successful collection and published data freshness still need monitoring.
 <!-- /schedule-reliability -->
+
+## Optional Data.gov search
+
+Only an explicit submission or example sends the separate query to the shared CoolCode Worker at `/api/datasetexplorer/us`. It uses a server secret, limits requests and returns up to ten linked records. Results stay out of saved data and exports. The source link also works during outages.

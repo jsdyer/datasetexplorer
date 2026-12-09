@@ -29,6 +29,14 @@ def check(browser, base, width):
 
     page.route("https://open.canada.ca/**", portal)
     page.goto(base + "#q=groundwater")
+    page.route("**/api/datasetexplorer/us",lambda r:r.fulfill(headers={"Access-Control-Allow-Origin":"*","Access-Control-Allow-Headers":"Content-Type"},json={"rows":[{"title":"Source match","url":"https://catalog.data.gov/record","info":"Source date"}]}))
+    page.click("#other-collection summary")
+    page.locator("#other-collection [data-example]").first.click()
+    page.wait_for_selector("#other-collection li a")
+    assert page.inner_text("#other-collection li a")=="Source match"
+    page.fill("#other-query","changed")
+    assert page.locator("#other-collection li").count()==0
+    page.click("#other-collection summary")
     find = page.locator
     expect(find('input[type=search]')).to_have_count(1)
     expect(find("#count")).to_contain_text("groundwater", timeout=90000)

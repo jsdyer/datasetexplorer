@@ -123,3 +123,16 @@ summary{cursor:pointer;font-weight:650}
 #back{margin:.7rem 0}
 #count,#applied,#live-title{overflow-wrap:anywhere}
 .results-head>div{min-width:0}
+
+/* Optional international search */
+#other-collection{display:block;grid-column:1/-1;margin:1rem 0;padding:1rem;border:1px solid currentColor;border-radius:.55rem;min-width:0;overflow-wrap:anywhere}
+#other-collection summary{font-weight:700;cursor:pointer}
+#other-collection form{display:block;margin:1rem 0}
+#other-collection form div,#other-collection .other-examples{display:flex;flex-wrap:wrap;gap:.5rem}
+#other-collection input{flex:1 1 15rem;width:100%;min-width:0;padding:.7rem}
+#other-collection button{padding:.55rem .85rem;min-height:44px;white-space:normal;height:auto}
+#other-collection ol{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr));gap:1rem;list-style:none;padding:0}
+#other-collection li{min-width:0;padding:.85rem 0;border-top:1px solid currentColor}
+#other-collection li a{font-weight:700;text-decoration:underline}
+#other-collection p{line-height:1.55;margin:.5rem 0;max-width:72ch}
+#other-collection img{display:block;width:100%;max-height:16rem;object-fit:contain}

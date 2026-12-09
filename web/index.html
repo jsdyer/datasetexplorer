@@ -16,7 +16,7 @@
 <script src="./app.js" type="module"></script>
 
 <script defer src="/assets/tool-metrics.js" referrerpolicy="no-referrer"></script>
-</head>
+<script type="module" src="./catalogue.mjs"></script></head>
 <body data-tool-id="datasetexplorer">
 <a class="skip" href="#search">Skip to search</a>
 <header class="topbar"><div class="wrap">
@@ -49,6 +49,12 @@
     </div>
     </details>
    </form>
+ <details id="other-collection" data-route="datasetexplorer/us" data-provider="Data.gov" data-hostname="catalog.data.gov" data-search="https://catalog.data.gov/dataset/?q=">
+ <summary>Look for U.S. datasets on Data.gov</summary><p>Compare the same topic across the border. Open a U.S. record for files, dates and reuse terms from the publisher. Canadian filters and counts stay separate.</p>
+ <p>Search or pick an example to send just these words through CoolCode to Data.gov. Up to ten matches appear here temporarily.</p>
+ <form><label for="other-query">Words to find in Data.gov</label><div><input id="other-query" type="text" minlength="2" maxlength="100" required autocomplete="off"><button type="submit">Search Data.gov</button></div></form>
+ <div class="other-examples"><button type="button" data-example="Groundwater">Groundwater</button> <button type="button" data-example="Wildfire">Wildfire</button> <button type="button" data-example="Railways">Railways</button></div><p role="status"></p><ol></ol>
+ <a class="external-search" href="https://catalog.data.gov/dataset/?q=" rel="noreferrer">Continue on Data.gov →</a></details>
   </section>
   <section id="live" hidden aria-labelledby="live-title">
     <h2 id="live-title" tabindex="-1">Live portal results</h2>
