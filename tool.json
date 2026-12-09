@@ -1,7 +1,7 @@
 {
   "id": "datasetexplorer",
   "title": "The Government Dataset Explorer",
-  "description": "Search Canada’s Open Government catalogue in English or French. Find dataset licences, download links and previews of small CSV or JSON files.",
+  "description": "Search Canadian government datasets in English or French, preview small files and find related U.S. records on Data.gov.",
   "category": "explorers",
   "tags": [
     "catalogue",
@@ -10,7 +10,9 @@
     "government",
     "open data",
     "Canada",
-    "datasets"
+    "datasets",
+    "Data.gov",
+    "United States"
   ],
   "icon": "database",
   "url": "/datasetexplorer/",
@@ -18,8 +20,8 @@
   "hosting": "project",
   "access": "browser",
   "data_info": {
-    "mode": "snapshot",
-    "detail": "Canada’s Open Government Portal lists each dataset’s publisher and available file formats.",
+    "mode": "mixed",
+    "detail": "A daily Canadian catalogue with optional live searches of Canada’s Open Government Portal and U.S. Data.gov. Check reuse terms on each record.",
     "cadence": "Daily",
     "probes": [
       {
