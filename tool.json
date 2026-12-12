@@ -1,7 +1,7 @@
 {
   "id": "datasetexplorer",
   "title": "The Government Dataset Explorer",
-  "description": "Search Canadian government datasets in English or French, preview small files and find related U.S. records on Data.gov.",
+  "description": "Search Canada’s open data in English or French, preview small files and compare two public catalogues around the world.",
   "category": "explorers",
   "tags": [
     "catalogue",
@@ -12,7 +12,14 @@
     "Canada",
     "datasets",
     "Data.gov",
-    "United States"
+    "United States",
+    "compare catalogues",
+    "international open data",
+    "CKAN",
+    "Socrata",
+    "Vancouver",
+    "British Columbia",
+    "Données Québec"
   ],
   "icon": "database",
   "url": "/datasetexplorer/",
@@ -21,7 +28,7 @@
   "access": "browser",
   "data_info": {
     "mode": "mixed",
-    "detail": "A daily Canadian catalogue with optional live searches of Canada’s Open Government Portal and U.S. Data.gov. Check reuse terms on each record.",
+    "detail": "A daily federal catalogue plus on-demand searches of Canadian and international portals and U.S. Data.gov. Check reuse terms on each record.",
     "cadence": "Daily",
     "probes": [
       {

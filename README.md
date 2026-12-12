@@ -22,6 +22,7 @@ GitHub Actions refreshes the app daily and on **Run workflow**, and deploys to P
 Choose Groundwater or Railways to see matching catalogue entries. Open a title for the publisher, licence and file links. The search box checks the daily copy in your browser as you type. To check newer listings, choose Check live portal. This sends the same words to Canada’s portal without the local filters.
 
 Look for U.S. datasets on Data.gov from the optional panel beside the main search. Compare the same topic across the border. Open a U.S. record for files, dates and reuse terms from the publisher. Canadian filters and counts stay separate.
+Choose Compare catalogues for two live searches. Try water in British Columbia and the UK, or flood in Ontario and inondation in Québec. Pin records to compare their publishers, licences and file formats.
 <!-- /coolcode:guide -->
 
 ## Using the explorer
@@ -45,3 +46,18 @@ This is an interim mitigation, not a scheduling guarantee: GitHub does not docum
 ## Optional Data.gov search
 
 Only an explicit submission or example sends the separate query to the shared CoolCode Worker at `/api/datasetexplorer/us`. It uses a server secret, limits requests and returns up to ten linked records. Results stay out of saved data and exports. The source link also works during outages.
+
+## Compare catalogues
+
+[Search two portals](https://coolcode.ca/datasetexplorer/portals/) opens without sharing a search. Change one or both terms to compare translated queries. Submit once or choose a preset. Page each side independently. Pin a record on each side to save a two-row CSV with links to the original records. The settings link includes your words and portal IDs in a fragment. It reopens the form. Results can change and pinned records live only in this tab. No new scheduled task or key is needed.
+
+Read the [catalogue registry](web/portals/catalogues.mjs) for every participating host. Counts include whatever each portal indexes. Dates generally indicate metadata edits or a reported update. Reporting completeness, overlap, languages, definitions and dates vary. Always check the original licence and coverage. File format labels are compared ignoring case. The search results never download the underlying datasets. Portal and browser outages can affect one side of the search independently.
+
+| Adapter | Query and keys |
+| --- | --- |
+| [CKAN](https://docs.ckan.org/en/latest/api/) | package_search by q, rows and start, then local name or UUID. Includes provincial, national and municipal catalogues, Japan's G-Spatial Information Center and the Humanitarian Data Exchange. |
+| [Socrata Discovery](https://dev.socrata.com/docs/other/discovery) | api.us.socrata.com handles queries for selected domains. Match portal and resource ID. Objects may include views, links and maps. |
+| [udata](https://guides.data.gouv.fr/guide-data.gouv.fr/readme-1/api) | France and Luxembourg, q and page, then page URL. |
+| [Explore v2.1](https://help.opendatasoft.com/apis/ods-explore-v2/) | Vancouver, Paris and Brussels, search via where, limit and offset. Match host and dataset_id. |
+
+To extend the list, add a unique key in portals, choose an adapter, check one official record link and query from the CoolCode origin, and optionally add a bilingual pair in pairs. The count follows the registry. Run the Node tests, build and run the browser test above, then push main. The existing daily federal build also publishes the new interface.

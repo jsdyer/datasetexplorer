@@ -1,0 +1,23 @@
+.hero .wrap{padding-block:2rem}
+.hero h1{max-width:22ch;font-size:clamp(2rem,5vw,3.9rem)}
+.columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.1rem}
+label input,label select{margin-top:.25rem;font:1rem var(--sans)}
+.columns>*{min-width:0;overflow-wrap:anywhere}
+.actions{display:flex;gap:.75rem;flex-wrap:wrap;align-items:center;margin:.9rem 0}
+.actions a,.entry a{font-weight:650;color:#305529;font-size:.95rem}
+.chips{margin-top:.85rem}
+.chips button{padding:.4rem .65rem}
+#first,#second{scroll-margin-top:6rem;border-top:5px solid var(--accent)}
+#second{border-color:#ad5229}
+h2{font-size:1.3rem;margin:.8rem 0}
+.entry{background:var(--surface);border:1px solid var(--line);margin:.7rem 0;padding:1rem;overflow-wrap:anywhere}
+.entry h3{font-size:1.08rem;line-height:1.32}
+.entry p,#explain,#overlap{margin:.5rem 0;font-size:.94rem}
+#explain{margin:1.1rem 0}
+.entry .actions{justify-content:space-between;margin-bottom:0}
+.btn[aria-pressed=true]{background:var(--deep);color:var(--lime)}
+#compare{border-top:4px solid var(--ink);background:#e3ecd5}
+#compare .entry{margin:0}
+#source{margin-top:1.5rem}
+@media(max-width:700px){.columns{grid-template-columns:1fr;gap:.75rem}
+form label:nth-child(3){grid-row:2}.hero .hero-stat{display:none}.hero .wrap{grid-template-columns:1fr;gap:0}.hero .wrap{padding-block:1.5rem}.topbar .wrap{flex-wrap:wrap;gap:.35rem}}
