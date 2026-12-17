@@ -61,3 +61,13 @@ Read the [catalogue registry](web/portals/catalogues.mjs) for every participatin
 | [Explore v2.1](https://help.opendatasoft.com/apis/ods-explore-v2/) | Vancouver, Paris and Brussels, search via where, limit and offset. Match host and dataset_id. |
 
 To extend the list, add a unique key in portals, choose an adapter, check one official record link and query from the CoolCode origin, and optionally add a bilingual pair in pairs. The count follows the registry. Run the Node tests, build and run the browser test above, then push main. The existing daily federal build also publishes the new interface.
+
+## Verifying each snapshot
+
+The [manifest](https://coolcode.ca/datasetexplorer/data/manifest.json) reports the number of source entries, resources, web links and metadata-only resources. FTP or message feeds and missing or unusable URLs retain their titles and formats. Open the government record for access instructions. No link is constructed from a malformed address.
+
+The daily build compares unique dataset IDs in the export with the portal’s [package list](https://open.canada.ca/data/api/3/action/package_list). The two lists can change at different times. Both difference counts are reported. The published snapshot follows the export and never fills gaps with guessed records. Each search ID must lead to exactly one detail in the right file with the expected resource count. Invalid IDs, duplicates, missing titles, malformed resource lists or corrupt gzip files stop publication.
+
+The import also stops if either source is unavailable, fewer than 99% of the larger list's IDs are shared, or the export drops below 90% of the 48,567 entries checked on 16 December 2026. The last rule catches large losses affecting both channels. These are review thresholds. A smaller discrepancy could reflect a missing record or normal publication timing. Compare both lists, inspect changed IDs and check for a publisher change before adjusting the reference in scripts/build.py. A failed build leaves the last successful Pages release online.
+
+To reproduce with saved inputs, use `python3 scripts/build.py --input catalogue.jsonl.gz --directory package-list.json`. A local build with only `--input` omits the live comparison and records a null portal check. Run `node --test tests/*.test.mjs` to exercise the import checks offline, including a duplicate substitution with an unchanged row count.

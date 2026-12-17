@@ -110,6 +110,8 @@ async function init() {
     }
   }));
   entries = chunks.flat();
+  if (manifest.mode === "catalogue" && new Set(entries.map(({row}) => row[0])).size !== entries.length)
+    throw new Error("A catalogue entry was repeated. Refresh the page.");
   if (entries.length !== manifest.count) throw new Error("The dataset download is incomplete.");
   ready = true;
   self.postMessage({

@@ -106,6 +106,12 @@ function configure(data) {
     `Snapshot built ${date(manifest.built)}.`,
     manifest.newest ? `Latest recorded ${grave ? "removal" : "modification"} ${date(manifest.newest)}.` : "",
   ].filter(Boolean).join(" ");
+  if (manifest.checks?.portal) {
+    const {shared, liveOnly, exportOnly} = manifest.checks.portal;
+    $("snapshot").append(" Checked dataset IDs against the portal at build time. " +
+      number.format(shared) + " in both lists, " + number.format(exportOnly) + " only in this export and " +
+      number.format(liveOnly) + " only in the portal. Publication times differ.");
+  }
   const alpha = (a,b) => a[0].localeCompare(b[0],"en-CA");
   addOptions($("org"), data.organizations.sort(alpha));
   addOptions($("year"), data.years.sort((a,b) => -alpha(a,b)));
@@ -243,13 +249,18 @@ async function openDetail(row) {
       body.append(node("h3","Publisher description"),node("p",description + (description.length >= 5000 ? "…" : "")));
     }
     body.append(node("h3",`${number.format(resources.length)} published resource${resources.length === 1 ? "" : "s"}`));
-    if (!resources.length) body.append(node("p","No resource links were supplied in the catalogue feed."));
+    if (!resources.length) body.append(node("p","The export lists no resources for this entry."));
     const list = node("ul");
-    for (const [name,fr,format,url,filename] of resources) {
+    for (const [name,fr,format,url,filename,,access] of resources) {
       const item = node("li");
-      append(item,link(`${name} ↗`,url) || node("span",name));
+      const target = link(`${name} ↗`,url);
+      append(item,target || node("span",name));
+      if (!target) {
+        const reason = access === "ftp" ? "FTP resource" : access === "amqps" ? "AMQPS feed" : "Web link unavailable";
+        item.append(node("span",reason + " · See the government record for access details.","stamp"));
+      }
       item.append(node("span",[format,filename].filter(Boolean).join(" · "),"stamp"));
-      if (/csv|json/i.test(format) && url) item.append(resourcePreview(name,url,format));
+      if (/csv|json/i.test(format) && target) item.append(resourcePreview(name,url,format));
       list.append(item);
     }
     body.append(list);
