@@ -24,11 +24,25 @@ jobs:
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    permissions:
+      contents: write
+    outputs:
+      singapore_failed: ${{ steps.singapore.outputs.failed }}
     steps:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
+          ref: ${{ github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && 'refs/heads/main' || github.sha }}
       - uses: actions/configure-pages@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Check Singapore dataset metadata
+        id: singapore
+        if: github.ref == 'refs/heads/main'
+        env:
+          DATA_GOV_SG_API_KEY: ${{ secrets.DATA_GOV_SG_API_KEY }}
+        run: python3 scripts/singapore.py
       - name: Build the static application
         run: |
           if test -f requirements.txt; then
@@ -39,12 +53,25 @@ jobs:
           python3 scripts/build.py
           test -s dist/index.html
       - name: Test application logic
-        run: node --test tests/*.test.mjs
+        run: |
+          python3 -m unittest discover -s tests -v
+          node --test tests/*.test.mjs
+      - name: Retain validated Singapore metadata and status
+        if: steps.singapore.outcome == 'success'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git add web/singapore.json
+          if ! git diff --cached --quiet; then
+            git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Save checked Singapore catalogue metadata'
+            git -c 'credential.https://github.com.helper=!gh auth git-credential' push origin HEAD:main
+          fi
       - uses: actions/upload-pages-artifact@v5
         with:
           path: dist
 
   deploy:
+    if: github.ref == 'refs/heads/main'
     needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -58,3 +85,14 @@ jobs:
       - name: Publish GitHub Pages
         id: publish
         uses: actions/deploy-pages@v5
+
+  singapore-health:
+    needs: [build, deploy]
+    if: needs.build.outputs.singapore_failed == 'true'
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - name: Flag failed Singapore check after publication
+        run: |
+          echo "::error::Singapore check failed. Review the status on the published Singapore page and in API keys."
+          exit 1

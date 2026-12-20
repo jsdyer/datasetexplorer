@@ -1,7 +1,7 @@
 {
   "id": "datasetexplorer",
   "title": "The Government Dataset Explorer",
-  "description": "Search Canada’s open data in English or French, preview small files and compare two public catalogues around the world.",
+  "description": "Search Canadian open data, find Singapore datasets by year of coverage and compare public catalogues worldwide.",
   "category": "explorers",
   "tags": [
     "catalogue",
@@ -19,7 +19,12 @@
     "Socrata",
     "Vancouver",
     "British Columbia",
-    "Données Québec"
+    "Données Québec",
+    "Singapore",
+    "data.gov.sg",
+    "Singapore Open Data Licence",
+    "housing resale prices",
+    "rainfall"
   ],
   "icon": "database",
   "url": "/datasetexplorer/",
@@ -28,7 +33,7 @@
   "access": "browser",
   "data_info": {
     "mode": "mixed",
-    "detail": "A daily federal catalogue plus on-demand searches of Canadian and international portals and U.S. Data.gov. Check reuse terms on each record.",
+    "detail": "Daily Canadian catalogue and selected Singapore metadata. On-demand searches cover U.S. Data.gov and other international portals.",
     "cadence": "Daily",
     "probes": [
       {
@@ -42,6 +47,23 @@
             "count"
           ],
           "unit": "catalogue entries"
+        }
+      },
+      {
+        "url": "https://coolcode.ca/datasetexplorer/singapore.json",
+        "label": "Singapore metadata saved",
+        "path": [
+          "sample",
+          "checkedAt"
+        ],
+        "precision": "minute",
+        "count_at": {
+          "path": [
+            "sample",
+            "datasets"
+          ],
+          "unit": "datasets",
+          "measure": "length"
         }
       }
     ]

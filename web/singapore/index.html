@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Singapore dataset finder · Government Dataset Explorer</title>
+<meta name="description" content="Find Singapore flat resale prices, rainfall records, land use maps and more by year of coverage. Check publisher dates and open the original data.gov.sg listings.">
+<link rel="canonical" href="https://coolcode.ca/datasetexplorer/singapore/">
+<link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="singapore.css">
+<script defer src="/assets/tool-metrics.js" referrerpolicy="no-referrer"></script>
+<script type="module" src="app.mjs"></script>
+</head>
+<body data-tool-id="datasetexplorer">
+<a class="skip" href="#sg-query">Skip to search</a>
+<header class="topbar"><div class="wrap">
+<a class="brand" href="https://coolcode.ca/"><strong aria-hidden="true">&gt;_</strong>CoolCode.ca</a>
+<nav aria-label="Project navigation"><a href="#source">Sources</a><a href="https://github.com/jsdyer/datasetexplorer">GitHub ↗</a></nav>
+</div></header>
+<main>
+<nav class="views wrap" aria-label="Data searches"><a href="../">Canada &amp; U.S.</a><a href="../portals/">Compare catalogues</a><a href="./" aria-current="page">Singapore</a></nav>
+<section class="hero"><div class="wrap">
+<div><p class="eyebrow">Government Dataset Explorer</p><h1>Singapore<span>.</span></h1>
+<p>Which file covers the year you need? Search selected collections on housing, land use, rainfall and food licensing. Open a title to see the original file and notes.</p></div>
+<div class="hero-stat"><strong id="sg-total">—</strong><span id="sg-scope">selected datasets</span></div>
+</div></section>
+<div class="wrap workspace">
+<div class="panel" id="source">
+<p>Contains information from <a href="https://data.gov.sg/datasets">data.gov.sg</a> under the <a href="https://data.gov.sg/open-data-licence">Singapore Open Data Licence</a>. <a id="sg-json" href="../singapore.json">Saved metadata (JSON)</a></p>
+<p id="sg-status" role="status">Loading the daily check…</p>
+</div>
+<section id="sg-search" hidden aria-label="Find Singapore datasets">
+<div class="panel">
+<div class="sg-filters">
+<label>Find a title, agency or ID<input id="sg-query" type="search" autocomplete="off" maxlength="150" placeholder="Try resale or rainfall"></label>
+<label>Collection<select id="sg-collection"></select></label>
+<label>Year covered<select id="sg-year"></select></label>
+<button id="sg-clear" class="btn secondary" type="button">Clear</button>
+</div>
+<div class="chips" id="sg-ideas"><span>Try</span></div>
+<p>Year filters use the first and last dates reported for each dataset. An overlap can mean just part of a year. Records missing either date appear only under All years. <span id="sg-scale"></span></p>
+</div>
+<div class="sg-toolbar"><h2 id="sg-count" role="status"></h2><a id="sg-share">Link to this search</a></div>
+<p id="sg-empty" hidden>No matches in these collections. Clear a filter or <a href="https://data.gov.sg/datasets">search all of data.gov.sg</a>.</p>
+<div id="sg-results"></div>
+</section>
+<footer>Dates of coverage can differ from catalogue updates. Check the linked record before combining files. For example, flat resale reports switched from approval dates to registration dates in March 2012. <a href="https://data.gov.sg/collections/189/view">Read the housing notes</a> · <a href="https://github.com/jsdyer/datasetexplorer#singapore">Method and sources</a> · By Jeffrey Dyer</footer>
+</div>
+</main>
+</body>
+</html>

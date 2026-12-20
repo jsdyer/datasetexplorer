@@ -1,5 +1,6 @@
 """Exercise the built catalogue in Chromium with controlled live portal responses."""
 from functools import partial
+from datetime import datetime, timedelta, timezone
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 import os
 from pathlib import Path
@@ -77,6 +78,48 @@ def check(browser, base, width):
     page.close()
 
 
+def singapore(browser, base, width):
+    page = browser.new_page(viewport={"width":width, "height":900})
+    errors = []
+    page.on("pageerror",lambda exc: errors.append(str(exc)))
+    page.route("**/assets/tool-metrics.js",lambda route: route.fulfill(body=""))
+    now = datetime.now(timezone.utc).replace(microsecond=0)
+    at = (now-timedelta(hours=1)).isoformat().replace("+00:00","Z")
+    common = dict(agency="Agency",created=at,updated=at,format="CSV")
+    records = [
+        dict(common,id="d_"+"1"*32,title="Resale prices",collection="Housing",collectionId="189",
+             start="2016-01-01T00:00:00+08:00", end="2017-03-01T00:00:00+08:00"),
+        dict(common,id="d_"+"2"*32,title="Rainfall",collection="Weather",collectionId="2279",
+             start="2020-12-01T00:00:00+08:00", end=None)]
+    doc = dict(checkedAt=at,status="ok",lastSuccessAt=at,sample=dict(checkedAt=at,datasets=records))
+    page.route("**/singapore.json",lambda route:route.fulfill(json=doc))
+    page.goto(base+"singapore/#q=resale")
+    find = page.locator
+    expect(find("#sg-count")).to_have_text("1 of 2 datasets")
+    expect(find(".sg-title")).to_have_attribute("href","https://data.gov.sg/datasets/"+records[0]['id']+"/view")
+    find("#sg-clear").click()
+    expect(find("#sg-results article")).to_have_count(2)
+    find("#sg-year").select_option('2016')
+    expect(find(".sg-id")).to_have_text(records[0]['id'])
+    find("#sg-collection").select_option('2279')
+    expect(find("#sg-empty")).to_be_visible()
+    find("#sg-clear").click()
+    find("#sg-query").fill(records[1]['id'])
+    expect(find(".sg-id")).to_have_text(records[1]['id'])
+    assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
+    doc.update(status='rejected',checkedAt=now.isoformat().replace('+00:00','Z'))
+    page.reload()
+    expect(find('#sg-status.alert')).to_contain_text('rejected access')
+    expect(find('#sg-status')).to_contain_text('Showing the copy')
+    expect(find('.sg-title')).to_contain_text("Resale")
+    doc.update(status='missing',lastSuccessAt=None,sample=None)
+    page.reload()
+    expect(find('#sg-status.alert')).to_contain_text('No previous copy')
+    expect(find('#sg-search')).to_be_hidden()
+    assert not errors, errors
+    page.close()
+
+
 if __name__ == "__main__":
     root = Path(__file__).resolve().parents[1] / "dist"
     with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, directory=str(root))) as server:
@@ -85,6 +128,7 @@ if __name__ == "__main__":
             with sync_playwright() as p:
                 browser = p.chromium.launch(executable_path=os.getenv("CHROMIUM"))
                 for width in [1280, 320]:
+                    singapore(browser, f"http://127.0.0.1:{server.server_port}/", width)
                     check(browser, f"http://127.0.0.1:{server.server_port}/", width)
                 browser.close()
         finally:

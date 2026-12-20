@@ -23,7 +23,25 @@ Choose Groundwater or Railways to see matching catalogue entries. Open a title f
 
 Look for U.S. datasets on Data.gov from the optional panel beside the main search. Compare the same topic across the border. Open a U.S. record for files, dates and reuse terms from the publisher. Canadian filters and counts stay separate.
 Choose Compare catalogues for two live searches. Try water in British Columbia and the UK, or flood in Ontario and inondation in Québec. Pin records to compare their publishers, licences and file formats.
+Choose Singapore and search resale. Compare the approval-date files with the registration-date files. A year filter checks the reported coverage, while Updated shows a catalogue edit.
 <!-- /coolcode:guide -->
+
+## Singapore
+
+[Find Singapore datasets](https://coolcode.ca/datasetexplorer/singapore/) by title, agency, format, collection, dataset ID and year of coverage. [Resale flats](https://coolcode.ca/datasetexplorer/singapore/#q=resale) illustrates a definition change in March 2012. [Historical rainfall](https://coolcode.ca/datasetexplorer/singapore/#q=rainfall) shows why a year in a title can cover fewer than twelve months. A title opens the official dataset. Expand the dates to read the original timestamps with offsets and follow the collection link. Link to this search preserves filters in the fragment. Searches stay on the device.
+
+Contains information from the selected collections on [data.gov.sg](https://data.gov.sg/datasets), accessed on the date shown in the [saved sample](https://coolcode.ca/datasetexplorer/singapore.json) and made available under the [Singapore Open Data Licence](https://data.gov.sg/open-data-licence). [API terms](https://data.gov.sg/privacy-and-terms) apply to collection. The daily check uses one [metadata request per collection](https://guide.data.gov.sg/developer-guide/collection-apis) with child metadata included, spaced at least three seconds apart. The selection covers housing, property prices and rents, rainfall, food licensing, community sites and planning. It represents a small selection of Singapore’s catalogue. Only an allowlist of fields is retained. No dataset contents, publisher free-text descriptions, contacts or API headers are published.
+
+The import checks each requested collection and the exact set of unique child IDs, validates membership in both directions and rejects older update timestamps for previously seen records. A failed request or malformed record preserves the last complete copy with its original capture time. New or removed child datasets can change the total. Years use the dates in each dataset’s original time zone. Either endpoint can be missing. Only records with both dates are included when filtering by year. Bars represent reported date ranges across the common scale. Coverage can have gaps, and a metadata edit can be much newer than the observations.
+
+### Setup and refresh
+
+1. Store the raw [data.gov.sg key](https://guide.data.gov.sg/developer-guide/api-overview/how-to-use-your-api-key) as the repository Actions secret `DATA_GOV_SG_API_KEY`. The collector sends it as `x-api-key` to a fixed HTTPS host and refuses redirects. Never place it in the collection settings or web files. Check the [dashboard expiry](https://guide.data.gov.sg/developer-guide/api-overview/deleting-and-expiring-api-keys) separately.
+2. To extend the selection, add a unique numeric collection ID as a string in [scripts/sg-collections.json](scripts/sg-collections.json). Use the number from an official collection URL such as [189](https://data.gov.sg/collections/189/view). Choose collections with distinct child datasets. The cap of 20 bounds daily traffic. An earlier copy remains readable if the selection changes.
+3. Run `node --test tests/*.test.mjs` and the offline build above. For browser checks, install Playwright and Chromium, then run `python3 tests/browser_smoke.py`. Set `CHROMIUM` to use an existing browser. Tests simulate success and outage cases. A build without saved Singapore data shows a pending status.
+4. Push to main or use [Run workflow](https://github.com/jsdyer/datasetexplorer/actions/workflows/pages.yml) on main. Each eligible run checks Singapore alongside the existing daily Canadian build at 13:55 UTC. The build retains the tested metadata and publishes a [health receipt](https://coolcode.ca/datasetexplorer/api-health.json) with a fixed state and timestamps. After publishing a failed Singapore check, the health job fails visibly. If the Canadian catalogue itself cannot build, the prior deployment remains in place.
+
+The receipt distinguishes missing or rejected access, quota limits, upstream failures and invalid data. A pass means requests with the configured credential returned validated metadata. The [service also permits anonymous tests](https://guide.data.gov.sg/developer-guide/api-overview), and its public metadata response does not establish a subscription tier or expiry. This collector never retries without a key.
 
 ## Using the explorer
 

@@ -253,6 +253,8 @@ def main():
                 directory = temp / "package_list.json"
                 download(directory, DIRECTORY)
             build(src, stage, updated, directory)
+            from singapore import build_health
+            build_health(stage)
             if output.exists():
                 shutil.rmtree(output)
             stage.replace(output)
