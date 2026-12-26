@@ -1,0 +1,47 @@
+name: Refresh removed Canadian listings
+on:
+  schedule:
+    - cron: '34 12 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: write
+concurrency:
+  group: datasetexplorer-removals
+  cancel-in-progress: false
+jobs:
+  refresh:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: main
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Collect and validate removed Canadian listings
+        run: python3 merged/opendatagraveyard/scripts/build.py --refresh
+      - name: Verify history and offline publication
+        run: |
+          python3 -m unittest discover -s tests -p test_removals.py -v
+          python3 merged/opendatagraveyard/scripts/build.py --saved --output "$RUNNER_TEMP/log-preview"
+      - name: Save the checked log and request combined publication
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- merged/opendatagraveyard/snapshot
+          if ! git diff --cached --quiet; then
+            git commit -m 'Save verified federal deletion log'
+            if ! git push origin HEAD:main; then
+              git fetch --quiet origin main
+              if [ "$(git rev-parse FETCH_HEAD)" = "$(git rev-parse HEAD^)" ]; then exit 1; fi
+              # Revalidate against intervening changes instead of overwriting the snapshot.
+              gh workflow run refresh-removals.yml --ref main
+              exit 0
+            fi
+          fi
+          gh workflow run pages.yml --ref main

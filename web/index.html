@@ -5,13 +5,13 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#17201c">
 <title>Canadian Open Dataset Search · CoolCode</title>
-<meta name="description" content="Search Canada’s Open Government catalogue in English or French. Find dataset licences, download links and previews of small CSV or JSON files.">
+<meta name="description" content="Search Canada’s Open Government catalogue in English or French. Find licences and files or trace removed listings in the deletion log.">
 <link rel="canonical" href="https://coolcode.ca/datasetexplorer/">
 <meta property="og:type" content="website"><meta property="og:url" content="https://coolcode.ca/datasetexplorer/">
 <meta property="og:title" content="Canadian Open Dataset Search · CoolCode">
-<meta property="og:description" content="Search Canada’s Open Government catalogue in English or French. Find dataset licences, download links and previews of small CSV or JSON files.">
+<meta property="og:description" content="Search Canada’s Open Government catalogue in English or French. Find licences and files or trace removed listings in the deletion log.">
 <meta name="twitter:card" content="summary">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","@id":"https://coolcode.ca/datasetexplorer/#application","url":"https://coolcode.ca/datasetexplorer/","name":"Canadian Open Dataset Search","alternateName":"Government Dataset Explorer","description":"Search Canada’s Open Government catalogue in English or French. Find dataset licences, download links and previews of small CSV or JSON files.","applicationCategory":"ReferenceApplication","operatingSystem":"Any with a modern browser","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"CAD"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","@id":"https://coolcode.ca/datasetexplorer/#application","url":"https://coolcode.ca/datasetexplorer/","name":"Canadian Open Dataset Search","alternateName":"Government Dataset Explorer","description":"Search Canada’s Open Government catalogue in English or French. Find licences and files or trace removed listings in the deletion log.","applicationCategory":"ReferenceApplication","operatingSystem":"Any with a modern browser","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"CAD"}}</script>
 <link rel="stylesheet" href="./style.css">
 <script src="./app.js" type="module"></script>
 
@@ -24,7 +24,7 @@
 <nav aria-label="Project navigation"><a href="#search">Search</a><a href="#source">Sources</a><a href="https://github.com/jsdyer/datasetexplorer">GitHub ↗</a></nav>
 </div></header>
 <main>
-<nav class="views wrap" aria-label="Data searches"><a aria-current="page" href="./">Canada &amp; U.S.</a><a href="portals/">Compare catalogues ↗</a><a href="singapore/">Singapore</a></nav>
+<nav class="views wrap" aria-label="Data searches"><a aria-current="page" href="./">Canada &amp; U.S.</a><a href="portals/">Compare catalogues ↗</a><a href="singapore/">Singapore</a><a href="opendatagraveyard/">Removed listings</a></nav>
 <section class="hero"><div class="wrap">
   <div><p class="eyebrow">Government Dataset Explorer</p><h1>Canadian Open Dataset Search<span>.</span></h1><p>Search Canada’s Open Government Portal in English or French. Match titles, keywords and file names. Open a result for its publisher, licence and files.</p></div>
   <div class="hero-stat"><strong id="total">—</strong><span>catalogue entries</span></div>
@@ -36,6 +36,10 @@
     <div class="query-row"><input type="search" id="query" placeholder="Topic, publisher or file name" aria-describedby="how" autocomplete="off" maxlength="240"><button class="btn" type="submit" id="submit">Search</button><button type="button" id="clear" class="btn secondary">Clear</button></div>
     <div class="chips" id="suggestions" aria-label="Example searches"><span>Explore</span><button type="button" data-q="groundwater">Groundwater</button><button type="button" data-q="railway">Railways</button><button type="button" data-q="tide">Tides</button><button type="button" data-q="inondation">Inondation (flood)</button></div>
     <p id="how">Results update as you type using the daily copy in your browser. <span id="built"></span></p>
+    <div class="removal-choice">
+      <label><input id="include-removed" type="checkbox" aria-controls="removed"> Include removed listings</label>
+      <a id="log-search" href="./opendatagraveyard/">Search the deletion log →</a>
+    </div>
     <div class="source-choice">
       <button type="button" class="btn secondary" id="check-live" disabled aria-describedby="live-help">Check live portal</button>
       <span id="live-help">For newer listings, send these words to Canada’s portal without local filters.</span>
@@ -66,6 +70,13 @@
   </section>
   <div class="layout">
     <section id="daily" aria-labelledby="result-heading">
+      <section id="removed" hidden aria-labelledby="removed-title">
+        <h2 id="removed-title" tabindex="-1">Removed listings</h2>
+        <p id="removed-count" class="stamp" role="status"></p>
+        <p>Only your search words apply here. A removal records a catalogue change. The data may still exist.</p>
+        <div id="removed-results"></div>
+        <a id="removed-more" href="./opendatagraveyard/">Open the full deletion log →</a>
+      </section>
       <div class="results-head"><div><h2 id="result-heading" tabindex="-1">Daily catalogue</h2><p id="count" class="stamp" role="status">Loading snapshot…</p></div><button id="surprise" class="btn secondary" disabled>Surprise me</button></div>
       <div id="results"></div>
       <div class="pagination" id="pages" hidden><button class="btn secondary" id="prev">Previous</button><span id="page" class="stamp"></span><button class="btn secondary" id="next">Next</button></div>
@@ -75,7 +86,7 @@
       <details class="panel" id="preview"><summary>Preview a file on your device</summary><p>Choose a CSV or JSON file up to 2 MB. It stays on your device. The preview shows up to 50 rows and 30 columns.</p><label for="preview-file">Local CSV or JSON file</label><input id="preview-file" type="file" accept=".csv,.json,text/csv,application/json"><div id="local-preview" role="status"></div></details>
       <section class="panel" id="source"><p class="eyebrow">Provenance</p><h2>About this snapshot</h2>
         <p id="snapshot" class="stamp">Publisher and build dates load with the data.</p><p>Search covers bilingual titles, keywords, publisher, file names and resource labels. Resource links and individual licences are listed as published. Previewing a linked CSV or JSON contacts the publisher. Files up to 2 MB can be previewed if the publisher allows browser access.</p>
-        <a href="https://open.canada.ca/data/en/dataset/c4c5c7f1-bfa6-4ff6-b4a0-c164cb2060f7">Government source ↗</a><a href="https://open.canada.ca/static/od-do-canada.jsonl.gz">Download catalogue (JSONL gzip) ↗</a><a href="https://open.canada.ca/data/dataset/c4c5c7f1-bfa6-4ff6-b4a0-c164cb2060f7/resource/b7f0c11e-e81f-46e7-958d-0bbf878a3df6/download/sqlite.db">Download catalogue (SQLite) ↗</a><a href="https://coolcode.ca/opendatagraveyard/">Browse removed catalogue entries ↗</a>
+        <a href="https://open.canada.ca/data/en/dataset/c4c5c7f1-bfa6-4ff6-b4a0-c164cb2060f7">Government source ↗</a><a href="https://open.canada.ca/static/od-do-canada.jsonl.gz">Download catalogue (JSONL gzip) ↗</a><a href="https://open.canada.ca/data/dataset/c4c5c7f1-bfa6-4ff6-b4a0-c164cb2060f7/resource/b7f0c11e-e81f-46e7-958d-0bbf878a3df6/download/sqlite.db">Download catalogue (SQLite) ↗</a><a href="./opendatagraveyard/">Browse removed catalogue entries ↗</a>
       </section>
     </aside>
   </div>

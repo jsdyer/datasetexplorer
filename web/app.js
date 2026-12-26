@@ -1,4 +1,5 @@
 import {daily} from './live.mjs';
+import {searchRemovals} from './removals.mjs';
 import {resourcePreview} from './preview.mjs';
 const $ = id => document.getElementById(id);
 const month = new Intl.DateTimeFormat("en-CA", { month:"long",timeZone:"UTC" });
@@ -61,6 +62,7 @@ function replaceHash() {
   for (const [key,value] of Object.entries(filters())) {
     if (value && (key !== "sort" || value !== "relevance")) parameters.set(key,value);
   }
+  if ($("include-removed").checked) parameters.set("removed","1");
   if (active) {
     parameters.set("record", active[0]);
     if (manifest?.mode === "graveyard" && active[6]) parameters.set("date",active[6]);
@@ -78,14 +80,28 @@ function resetFilters() {
 }
 
 function clear() {
+  $("include-removed").checked = false;
   resetFilters();
   schedule();
 }
 
+function pendingSearch() {
+  // The smaller removal index can finish well before the daily catalogue.
+  // Keep the URL usable in the meantime, including any pending saved filters.
+  const q = filters().q;
+  if (q) initial.set("q",q);
+  else initial.delete("q");
+  if ($("include-removed").checked) initial.set("removed","1");
+  else initial.delete("removed");
+  history.replaceState(null,"",location.pathname + location.search + (initial.size ? "#" + initial : ""));
+}
+
 function schedule(next = 1, random = false) {
   daily();
+  searchRemovals(filters().q);
   clearTimeout(timer);
-  if (failed || !ready) return;
+  if (!ready) return pendingSearch();
+  if (failed) return;
   page = next;
   replaceHash();
   const id = ++requestId;
@@ -279,8 +295,24 @@ function error() {
   $("results").replaceChildren(notice);
 }
 
+$("include-removed").checked = initial.get("removed") === "1";
+$("include-removed").addEventListener("change",()=>{
+  daily();
+  searchRemovals(filters().q);
+  if (ready) replaceHash();
+  else pendingSearch();
+});
+$("removed-results").addEventListener("click",event=>{
+  const terms = event.target.dataset.current;
+  if (!terms) return;
+  resetFilters();
+  $("include-removed").checked = false;
+  $("query").value = terms;
+  schedule();
+  $("result-heading").focus();
+});
 $("query").addEventListener("input",()=>{initial.delete("record");schedule();});
-$("search-form").addEventListener("submit",event=>{event.preventDefault();schedule();$("result-heading").focus();});
+$("search-form").addEventListener("submit",event=>{event.preventDefault();schedule();$($("include-removed").checked ? "removed-title" : "result-heading").focus();});
 for (const id of ["org","year","facet","sort"]) $(id).addEventListener("change",()=>schedule());
 $("clear").addEventListener("click",()=>{clear();$("query").focus();});
 $("prev").addEventListener("click",()=>{schedule(page - 1);$("result-heading").focus();});
@@ -295,6 +327,7 @@ for (const button of document.querySelectorAll("[data-q]")) button.addEventListe
 modal.addEventListener("close",()=>{sequence++;active=null;replaceHash();});
 if (initial.has("q")) $("query").value = initial.get("q").slice(0,240);
 daily();
+searchRemovals(filters().q);
 try {
   port = new Worker(new URL("./search-worker.mjs",import.meta.url),{type:"module"});
   port.addEventListener("error",error);

@@ -1,7 +1,7 @@
 {
   "id": "datasetexplorer",
   "title": "The Government Dataset Explorer",
-  "description": "Search Canadian open data, find Singapore datasets by year of coverage and compare public catalogues worldwide.",
+  "description": "Search Canadian open data and removed listings, find Singapore datasets by coverage year and compare catalogues worldwide.",
   "category": "explorers",
   "tags": [
     "catalogue",
@@ -24,7 +24,11 @@
     "data.gov.sg",
     "Singapore Open Data Licence",
     "housing resale prices",
-    "rainfall"
+    "rainfall",
+    "Open Data Graveyard",
+    "removed listings",
+    "deleted",
+    "archive"
   ],
   "icon": "database",
   "url": "/datasetexplorer/",
@@ -33,7 +37,7 @@
   "access": "browser",
   "data_info": {
     "mode": "mixed",
-    "detail": "Daily Canadian catalogue and selected Singapore metadata. On-demand searches cover U.S. Data.gov and other international portals.",
+    "detail": "Daily Canadian catalogue, separate federal deletion log and Singapore metadata. On-demand searches cover Data.gov and other international portals.",
     "cadence": "Daily",
     "probes": [
       {
@@ -64,6 +68,19 @@
           ],
           "unit": "datasets",
           "measure": "length"
+        }
+      },
+      {
+        "label": "Deletion log checked",
+        "url": "https://coolcode.ca/datasetexplorer/opendatagraveyard/data/manifest.json",
+        "path": [
+          "built"
+        ],
+        "count_at": {
+          "path": [
+            "count"
+          ],
+          "unit": "removal entries"
         }
       }
     ]

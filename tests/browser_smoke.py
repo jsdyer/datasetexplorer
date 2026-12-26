@@ -78,6 +78,56 @@ def check(browser, base, width):
     page.close()
 
 
+def removals(browser, base, width):
+    page = browser.new_page(viewport={"width": width, "height": 800})
+    errors = []
+    page.on("pageerror",lambda error: errors.append(str(error)))
+    page.route("**/assets/tool-metrics.js",lambda route: route.fulfill(body=""))
+    uid = "f061b5e6-6b5d-d417-18b2-d40b8e8cb889"
+    find = page.locator
+    page.goto(base + "#q=" + uid + "&removed=1")
+    expect(find("#include-removed")).to_be_checked()
+    expect(find("#removed-results article")).to_have_count(3)
+    expect(find("#count")).to_contain_text(uid, timeout=90000)
+    expect(find("#removed-results article a").nth(1)).to_have_attribute(
+        "href", "https://web.archive.org/web/*/https://open.canada.ca/data/en/dataset/" + uid)
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    first = find("#removed-results h3 a").first.get_attribute("href")
+    second = find("#removed-results h3 a").nth(1)
+    assert first != second.get_attribute("href")
+    expect(find("#removed-more")).to_have_attribute("href", base + "opendatagraveyard/#q=" + uid)
+    second.click()
+    expect(find("body")).to_have_attribute("data-tool-id", "opendatagraveyard")
+    expect(find("#detail-body")).to_contain_text("2026-03-18 11:30:56")
+    assert "11%3A30%3A56.616131" not in page.url
+    page.goto(base + "opendatagraveyard/?saved=1#record=" + uid + "&date=2026-03-18+11%3A30%3A56.616131")
+    page.reload()
+    expect(find("#detail-body")).to_contain_text("2026-03-18 11:30:56.616131")
+    assert "?saved=1#" in page.url
+    page.keyboard.press("Escape")
+    find("#query").fill(uid)
+    find("#year").select_option("2025")
+    expect(find("#results article")).to_have_count(1)
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    find("#browse-current").click()
+    expect(find("#query")).to_have_value(uid)
+    expect(find("#removed")).to_be_hidden()
+    find("#include-removed").check()
+    expect(find("#removed-results article")).to_have_count(3)
+    find("#removed-results button").first.click()
+    expect(find("#query")).to_have_value("Manitoba Road Network")
+    expect(find("#removed")).to_be_hidden()
+    expect(find("#count")).to_contain_text("Manitoba Road Network", timeout=90000)
+    find("#include-removed").check()
+    find("#query").fill("impossible-query-49349585396741")
+    expect(find("#removed-count")).to_have_text("No matching removals")
+    find("#clear").click()
+    expect(find("#removed")).to_be_hidden()
+    assert "removed=" not in page.url
+    assert not errors, errors
+    page.close()
+
+
 def singapore(browser, base, width):
     page = browser.new_page(viewport={"width":width, "height":900})
     errors = []
@@ -128,6 +178,7 @@ if __name__ == "__main__":
             with sync_playwright() as p:
                 browser = p.chromium.launch(executable_path=os.getenv("CHROMIUM"))
                 for width in [1280, 320]:
+                    removals(browser, f"http://127.0.0.1:{server.server_port}/", width)
                     singapore(browser, f"http://127.0.0.1:{server.server_port}/", width)
                     check(browser, f"http://127.0.0.1:{server.server_port}/", width)
                 browser.close()

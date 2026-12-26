@@ -21,10 +21,20 @@ GitHub Actions refreshes the app daily and on **Run workflow**, and deploys to P
 <!-- coolcode:guide -->
 Choose Groundwater or Railways to see matching catalogue entries. Open a title for the publisher, licence and file links. The search box checks the daily copy in your browser as you type. To check newer listings, choose Check live portal. This sends the same words to Canada’s portal without the local filters.
 
+Choose Include removed listings and search for water quality or paste an old record ID. Open a removal for its original timestamp, archive links and possible newer releases. A removal only documents a catalogue change.
+
 Look for U.S. datasets on Data.gov from the optional panel beside the main search. Compare the same topic across the border. Open a U.S. record for files, dates and reuse terms from the publisher. Canadian filters and counts stay separate.
 Choose Compare catalogues for two live searches. Try water in British Columbia and the UK, or flood in Ontario and inondation in Québec. Pin records to compare their publishers, licences and file formats.
 Choose Singapore and search resale. Compare the approval-date files with the registration-date files. A year filter checks the reported coverage, while Updated shows a catalogue edit.
 <!-- /coolcode:guide -->
+
+## Removed listings
+
+[Include removed listings](https://coolcode.ca/datasetexplorer/#q=water+quality&removed=1) searches the same words locally in the separate [Open Data Graveyard](https://coolcode.ca/datasetexplorer/opendatagraveyard/). Only the current listings use the daily catalogue filters. The log has its own organization, year and month filters. Open a removal to see its time, ID, original URL and archive links. Search for newer releases looks for similar titles in the current catalogue, omitting standalone years. Check the publisher, coverage and licence before treating any match as a replacement. A removal does not establish that the underlying data was destroyed.
+
+The [original source](https://github.com/jsdyer/opendatagraveyard/tree/5b49ad7c08eaf186207437982f89fafa3a6e8bff) now lives in [merged/opendatagraveyard](merged/opendatagraveyard/). All 3,934 removal events in the initial snapshot match the original public index, including repeated IDs and timestamps. The nested page keeps its own metrics ID and original fragment parameters, including record and date.
+
+The independent [removal workflow](.github/workflows/refresh-removals.yml) checks the [official CSV](https://open.canada.ca/data/en/dataset/2916fad5-ebcc-4c86-b0f3-4f619b29f412) daily at 12:34 UTC. It stores the complete bilingual export and [manifest](https://coolcode.ca/datasetexplorer/opendatagraveyard/data/manifest.json) before requesting a Pages build. A malformed or older export, an unaccounted event or a change to earlier evidence stops the import for review. The regular catalogue build always uses the last checked log offline and keeps its original check date. Run `python3 merged/opendatagraveyard/scripts/build.py --refresh` to collect and `python3 -m unittest discover -s tests -v` to check the result.
 
 ## Singapore
 
@@ -56,7 +66,7 @@ Run `node --test tests/*.test.mjs`. After building, run `python3 tests/browser_s
 <!-- schedule-reliability -->
 ## Schedule reliability
 
-GitHub Actions schedules refreshes through [pages.yml](.github/workflows/pages.yml). GitHub can disable public schedules after 60 days of inactivity. The weekly [schedule guard](.github/workflows/schedule-guard.yml) asks GitHub to keep the listed workflows and the guard itself enabled. It can restore workflows disabled for inactivity, respects manual disables and never collects data.
+GitHub Actions schedules refreshes through [pages.yml](.github/workflows/pages.yml) and [refresh-removals.yml](.github/workflows/refresh-removals.yml). GitHub can disable public schedules after 60 days of inactivity. The weekly [schedule guard](.github/workflows/schedule-guard.yml) asks GitHub to keep the listed workflows and the guard itself enabled. It can restore workflows disabled for inactivity, respects manual disables and never collects data.
 
 The [CoolCode VPS watchdog](https://github.com/jsdyer/jsdyer.github.io/tree/main/services/refresh-watchdog) checks the central registry every five minutes. With GitHub App access, it can request an overdue run through GitHub Actions after a grace period. A dispatch alone does not confirm publication. Compare the [run history](https://github.com/jsdyer/datasetexplorer/actions) with the published timestamps in the [target list](https://github.com/jsdyer/jsdyer.github.io/blob/main/services/refresh-watchdog/targets.json).
 <!-- /schedule-reliability -->

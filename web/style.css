@@ -141,3 +141,13 @@ summary{cursor:pointer;font-weight:650}
 .views a {padding:.5rem .7rem;text-decoration:none;border-radius:.25rem}
 .views a[aria-current] {background:var(--deep);color:var(--lime)}
 .views a:hover {text-decoration:underline}
+
+.removal-choice,.removal-choice label,#removed article div {display:flex;flex-wrap:wrap;align-items:center;gap:.5rem 1rem}
+.removal-choice {margin:.5rem 0;font-size:.87rem}
+.removal-choice label {cursor:pointer;gap:.5rem;min-height:2.5rem;font-size:.85rem}
+#include-removed {width:1.2rem;height:1.2rem;min-height:0;accent-color:var(--accent)}
+#removed {padding:1rem;margin-bottom:1.25rem;border-left:.25rem solid #71509c;background:#f6f1fc;font-size:.9rem}
+#removed h2 {font-size:1.3rem}
+#removed p:not(.meta) {margin:.3rem 0}
+#removed-results {display:grid;gap:.4rem;margin:.6rem 0}
+#removed article div {margin-top:.5rem;font-size:.82rem;color:#51396f}

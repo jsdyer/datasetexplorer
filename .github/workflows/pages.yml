@@ -5,6 +5,8 @@ on:
     branches: [main]
     paths:
       - 'web/**'
+      - 'merged/**'
+      - 'tool.json'
       - 'tests/**'
       - 'scripts/**'
       - 'requirements.txt'
@@ -52,6 +54,8 @@ jobs:
           fi
           python3 scripts/build.py
           test -s dist/index.html
+          test -s dist/opendatagraveyard/index.html
+          test -s dist/opendatagraveyard/data/manifest.json
       - name: Test application logic
         run: |
           python3 -m unittest discover -s tests -v

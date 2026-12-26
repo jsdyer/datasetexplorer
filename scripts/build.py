@@ -9,6 +9,7 @@ import json
 from pathlib import Path
 import re
 import shutil
+import subprocess
 import sys
 import tempfile
 import time
@@ -255,10 +256,14 @@ def main():
             build(src, stage, updated, directory)
             from singapore import build_health
             build_health(stage)
+            subprocess.run([
+                sys.executable, str(ROOT / "merged/opendatagraveyard/scripts/build.py"),
+                "--saved", "--output", str(stage / "opendatagraveyard"),
+            ], check=True)
             if output.exists():
                 shutil.rmtree(output)
             stage.replace(output)
-    except (OSError, ValueError, KeyError, EOFError) as exc:
+    except (OSError, ValueError, KeyError, EOFError, subprocess.CalledProcessError) as exc:
         p.exit(1, f"Build failed: {exc}\n")
 
 
