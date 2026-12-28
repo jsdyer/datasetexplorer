@@ -139,7 +139,7 @@ def singapore(browser, base, width):
     records = [
         dict(common,id="d_"+"1"*32,title="Resale prices",collection="Housing",collectionId="189",
              start="2016-01-01T00:00:00+08:00", end="2017-03-01T00:00:00+08:00"),
-        dict(common,id="d_"+"2"*32,title="Rainfall",collection="Weather",collectionId="2279",
+        dict(common,id="d_"+"2"*32,title="Rainfall",collection="Weather observations and monthly rainfall records across Singapore",collectionId="2279",
              start="2020-12-01T00:00:00+08:00", end=None)]
     doc = dict(checkedAt=at,status="ok",lastSuccessAt=at,sample=dict(checkedAt=at,datasets=records))
     page.route("**/singapore.json",lambda route:route.fulfill(json=doc))
@@ -157,6 +157,13 @@ def singapore(browser, base, width):
     find("#sg-query").fill(records[1]['id'])
     expect(find(".sg-id")).to_have_text(records[1]['id'])
     assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
+    # Match the live visitor test, including reset. The shared stylesheet
+    # can fail independently while the metadata and local styles still load.
+    find("#sg-clear").click()
+    expect(find("#sg-count")).to_have_text("2 of 2 datasets")
+    page.locator('link[href="../style.css"]').evaluate("link => link.disabled = true")
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    assert find("#sg-collection").evaluate("s => s.offsetWidth <= s.parentElement.clientWidth")
     doc.update(status='rejected',checkedAt=now.isoformat().replace('+00:00','Z'))
     page.reload()
     expect(find('#sg-status.alert')).to_contain_text('rejected access')

@@ -7,7 +7,9 @@
 #sg-search {margin-top:1rem}
 .sg-filters {display:grid;grid-template-columns:1.4fr 1fr .62fr auto;gap:.7rem;align-items:end}
 .sg-filters label, .sg-filters select {min-width:0}
-.sg-filters select, .sg-filters input {display:block;margin-top:.3rem;font:1rem var(--sans)}
+/* The collection names can be wider than a phone. Fit the control even
+   when the common style sheet is late or unavailable. */
+.sg-filters select, .sg-filters input {display:block;box-sizing:border-box;min-width:0;width:100%;max-width:100%;margin-top:.3rem;font:1rem var(--sans,system-ui,sans-serif)}
 .sg-filters button {min-height:2.65rem}
 #sg-ideas {margin:.8rem 0}
 #sg-ideas button {font-size:.8rem;min-height:2.1rem}
