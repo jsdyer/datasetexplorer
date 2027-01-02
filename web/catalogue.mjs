@@ -50,7 +50,7 @@ if (box) {
     notice.textContent = "Searching " + provider + "…";
     try {
       const r = await fetch(
-        "https://coolcode-visitor-api.jeffdyer.workers.dev/api/" + route,
+        "https://api.coolcode.ca/api/" + route,
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },
